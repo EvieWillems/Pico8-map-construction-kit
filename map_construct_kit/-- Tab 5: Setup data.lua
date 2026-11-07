@@ -111,6 +111,7 @@ function setup_data()
     mcelx = 0
     mcely = 0
     mouse_held = false
+    
 
     --background_shape_set = multi_split("d,l,s1,9,5,1|d,l,s1,9,6,1|l,l,s1,11,4,1|l,l,s1,12,7,1|l,d,s1,6,10,1|l,d,s1,21,10,1|l,l,s1,20,12,5|l,l,s1,20,26,5|l,d,s1,7,17,3|l,d,s1,18,17,3|d,d,s1,11,22,3|d,l,s1,12,20,3",2)
     background_shape_set = {}
@@ -125,12 +126,22 @@ function setup_data()
 
     trigger_pass_funcs = {moving_map_object_loop,moving_map_object_stop}
 
-    map_obj_genres = {'waypoint','map_mover','trig_volume','trig_switch','pickup','decoration'}
+    map_obj_genres = {'map_mover','waypoint','trig_volume','trig_switch','pickup','decoration'}
+    
     map_obj_params = {map_mover={width=1,height=1},
                         trig_volume={trigger_pass_func=1},    -- params for specific ent_type looped through when adding to list
                         trig_switch={trigger_pass_func=1},
                         pickup={'health'},
-                        decoration={'waterfall'}}
+                        decoration={'waterfall'},
+                        waypoint={}}
+
+    map_obj_sprites = {map_mover={0},   
+                            trig_volume={0},
+                            trig_switch={0},
+                            pickup={0},
+                            decoration={0},
+                            waypoint={0}}
+
 
     -- map_movers look back to waypoints until they find something that isn't a waypoint
 
@@ -155,9 +166,11 @@ function setup_data()
                             reps={1,reps_list}}
 
     proto_map_obj_menu = {genre={1,map_obj_genres},
-                            dir={1,dirs}}
+                            dir={1,dirs},
+                            sprite={1,map_obj_sprites}}
 
-    proto_view_delete_menu = {shape={}}     -- Not sure how this one will work
+    proto_view_delete_menu = {ground={1,grounds_strings},
+                                shape={1,{0}}}     -- Not sure how this one will work
 
     sub_menu_keys = {'tiles','map_objs','view_delete'}
 
@@ -165,17 +178,25 @@ function setup_data()
                     map_objs={main=proto_map_obj_menu,key='genre'},
                     view_delete={main=proto_view_delete_menu,key='shape'}}
 
-    menu_specifics = {map_mover={width={1,reps_list},height={1,reps_list}},    -- <--It's silly, but this references reps_list to preserve the schema
-                            trig_volume={pass_func={1,trigger_pass_funcs}},    -- params for specific ent_type looped through when adding to menu object
-                            trig_switch={pass_func={1,trigger_pass_funcs}},     -- format = table with index and ref table
-                            pickup={type={1,pickup_types}},
-                            decoration={type={1,decoration_types}}}
+    trigger_pass_funcs = {0}
+    pickup_types = {'heart'}
+    decoration_types = {'waterfall'}
+
+    menu_specifics = {map_mover={sprite={1,map_obj_sprites.map_mover},width={1,reps_list},height={1,reps_list}},    -- <--It's silly, but this references reps_list to preserve the schema
+                            trig_volume={sprite={1,map_obj_sprites.trig_volume},pass_func={1,trigger_pass_funcs}},    -- params for specific ent_type looped through when adding to menu object
+                            trig_switch={sprite={1,map_obj_sprites.trig_switch},pass_func={1,trigger_pass_funcs}},     -- format = table with index and ref table
+                            pickup={sprite={1,map_obj_sprites.pickup},type={1,pickup_types}},
+                            decoration={sprite={1,map_obj_sprites.decoration},type={1,decoration_types}},
+                            waypoint={sprite={1,map_obj_sprites.waypoint}}}
+
+
 
     menu = 1
     menu_select = 1
     order_list = {'shape','dir','tile','genre','mousex','mousey','ground','reps'}
 
     menu_items = create_menu_object()
+    set_cursor_sprite()
     menu_keys = {}
     menu_hide = false
 
@@ -185,7 +206,6 @@ function create_menu_object()   -- create_menu_object draws from proto_menu, goe
 
     sub = create_sub_menu_object(sub_menus[sub_menu_keys[menu]])    -- Pass the sub-menu corresponding to menu_keys at index == menu (variable, num)
     local menu_obj = create_instance(proto_menu, sub)
-
     return menu_obj
 end
 
@@ -193,8 +213,7 @@ function create_sub_menu_object(sub_menu)       -- Parameter is an item in sub_m
 
 
     local subtype_key = sub_menu.main[sub_menu.key]
-    local subtype = subtype_key[2][subtype_key[1]]
-    -- s_m_obj['type'] = subtype
+    local subtype = selected(subtype_key)
     local s_m_obj = create_instance({},sub_menu.main)
 
     if is_in(subtype, menu_specifics) then  -- Find the type of insert, loop through to see what specific menu options it needs
@@ -222,32 +241,39 @@ function create_instance(template,specifics)
 end
 
 function is_in(key,table)
-    for k,v in pairs(table) do
-            if (k == key) return true
+    if table[key] != nil then
+        return true
+    else
+        for i = 1,#table do
+            if (table[i] == key) return true
+        end
+        return false
     end
-    return false
 end
 
 
 
 function add_to_shape_list()
 
-        local data_out = {type=menu_items.type}         -- shape, map_obj
-        local order_list = {'dir','tile','mousex','mousey','reps'}
-        local selected_ground = menu_items.ground[2][menu_items.ground[1]]
+    local data_out = {type=menu_items.type}         -- shape, map_obj
+    local order_list = {'dir','tile','mousex','mousey','reps'}
+    local selected_ground = selected(menu_items.ground)
 
-        for field in all(order_list) do
-                if is_in(field,menu_items) then
-                        local ff = menu_items[field][2]
-                        local fs = menu_items[field][1]
-                        data_out[field] = ff[fs]
-                end
-        end
+    for field in all(order_list) do
+            if is_in(field,menu_items) then
+                    local ff = menu_items[field][2]
+                    local fs = menu_items[field][1]
+                    data_out[field] = ff[fs]
+            end
+    end
 
-        add(grounds_list[selected_ground],data_out)
+    add(grounds_list[selected_ground],data_out)
 
 end
 
+function selected(table)
+    return table[2][table[1]]
+end
 
 function multi_split(target,layers)
 
@@ -271,10 +297,21 @@ function is_table(target)
     return false
 end
 
--- function create_map_obj(ent_type)
---     new_ent = {}
---     for k,v in pairs(ent_type) do
---         new_ent[k] = v
---     end
---     return new_ent
--- end
+function set_cursor_sprite()
+    if is_in('tile',menu_items) then
+        local key = selected(menu_items.tile)
+        cursor_sprite = tile_packets[key][1]
+    elseif is_in('genre',menu_items) then
+        local key = selected(menu_items.genre)
+        menu_items['sprite'] = menu_specifics[key]['sprite']
+        cursor_sprite = selected(menu_items.sprite)
+    end
+end
+
+function get_index(table, key)
+    local i = 0
+    for k,v in pairs(table) do
+        i += 1
+        if (k == key) return i
+    end
+end

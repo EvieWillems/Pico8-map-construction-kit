@@ -62,30 +62,41 @@ function _draw()
     end
 
     menu_keys = {}
-    -- local print_row = 0
-    -- for k in pairs(menu_items) do
-    --     print_row += 1
-    --     print(k,0,print_row*8)
-    -- end
+
 
     if menu_hide == false then
         local draw_row = 0
-        for index = 1,#order_list do
+        local end_list = {}
+        for index = 1,#order_list do    -- Draw prioritised lines in order, then move on to lines specific to objs
             local key = order_list[index]
             if is_in(key,menu_items) then
                 add(menu_keys,key)
                 draw_row += 1
                 local item = menu_items[key]
                 if is_table(item) then   -- Check if menu item is indexable
-                    local selected = item[2][item[1]]
-                    print(key..': '..selected,4,8*draw_row)
+                    -- local selection = selected(item)
+                    print(key..': '..selected(item),4,8*draw_row)
                 else
                     print(key..': '..item,4,8*draw_row)   -- If not indexable, print key: value
                 end
             end
         end
+        for k,v in pairs(menu_items) do
+            if is_in(k,menu_keys) == false then
+                add(menu_keys,k)
+                draw_row += 1
+                print(k..': '..selected(v),4,8*draw_row)
+            end
+        end
         print('>',0,8*menu_select)
     end
+
+    if menu == 1 then
+        spr(tile_packets[selected(menu_items.tile)][1],mcelx*8,mcely*8)
+    elseif menu == 2 then
+        spr(selected(menu_items.sprite),mcelx*8,mcely*8)
+    end
+
 
 
     -----------------------------
@@ -172,7 +183,7 @@ function dev_controls()
         if (menu > #sub_menu_keys) menu = 1
         menu_select = 1
         menu_items = create_menu_object()
-        --menu_keys = set_menu_keys()     -- Create list of menu keys in order to allow cycling
+        set_cursor_sprite()
     end
 
     if btn(0) then
@@ -201,13 +212,31 @@ function dev_controls()
         if is_table(menu_items[key]) then
             menu_items[key][1] += 1             -- Lua doesn't like mixing keys and indices
             if (menu_items[key][1] > #menu_items[key][2]) menu_items[key][1] = 1
+            --if is_in(selected(menu_items[key]),menu_specifics) then
+            if is_in(key, {genre=0,type=0}) then
+                local grab_field = menu_items[key]
+                menu_items = create_menu_object()
+                menu_items[key] = grab_field
+                -- menu_select = get_index(key,menu_items)
+                set_cursor_sprite()
+            end
         end
+        if (is_in(key,{tile=0,genre=0,sprite=0})) set_cursor_sprite()
     elseif btnp(5) then
         local key = menu_keys[menu_select]
         if is_table(menu_items[key]) then
             menu_items[key][1] -= 1
             if (menu_items[key][1] < 1) menu_items[key][1] = #menu_items[key][2]
+            -- if is_in(selected(menu_items[key]),menu_specifics) then
+            if is_in(key, {genre=0,type=0}) then
+                local grab_field = menu_items[key]
+                menu_items = create_menu_object()
+                menu_items[key] = grab_field
+                -- menu_select = get_index(key,menu_items)
+                set_cursor_sprite()
+            end
         end
+        if (is_in(key,{tile=0,genre=0,sprite=0})) set_cursor_sprite()
     end
 
     if stat(36) == -1 then
@@ -220,12 +249,12 @@ function dev_controls()
         if (menu_select<1) menu_select = #menu_keys
     end
 
-    -- if stat(34) != 0 and mouse_held != true then
+    if stat(34) != 0 and mouse_held != true then
 
-    --     local menu_buffer = create_instance({},menu_items)
+        local menu_buffer = create_instance({},menu_items)
 
 
-    -- end
+    end
 
 end
 
