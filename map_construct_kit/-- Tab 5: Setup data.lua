@@ -211,7 +211,7 @@ end
 
 function create_sub_menu_object(sub_menu)       -- Parameter is an item in sub_menus
 
-
+    
     local subtype_key = sub_menu.main[sub_menu.key]
     local subtype = selected(subtype_key)
     local s_m_obj = create_instance({},sub_menu.main)
@@ -219,7 +219,12 @@ function create_sub_menu_object(sub_menu)       -- Parameter is an item in sub_m
     if is_in(subtype, menu_specifics) then  -- Find the type of insert, loop through to see what specific menu options it needs
         s_m_obj = create_instance(s_m_obj, menu_specifics[subtype])
     end
-    
+
+    if menu == 3 then
+        local _ground = grounds_list[selected(s_m_obj.ground)]
+        if (#_ground > 0) s_m_obj.shape={1,_ground}
+    end
+
     return s_m_obj
 end
 

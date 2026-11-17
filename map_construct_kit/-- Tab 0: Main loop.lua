@@ -73,6 +73,7 @@ function _draw()
                 add(menu_keys,key)
                 draw_row += 1
                 local item = menu_items[key]
+                if (menu == 3 and key == 'shape') item = menu_items.shape[1]
                 if is_table(item) then   -- Check if menu item is indexable
                     -- local selection = selected(item)
                     print(key..': '..selected(item),4,8*draw_row)
@@ -91,11 +92,7 @@ function _draw()
         print('>',0,8*menu_select)
     end
 
-    if menu == 1 then
-        spr(tile_packets[selected(menu_items.tile)][1],mcelx*8+devcamx,mcely*8+devcamy)
-    elseif menu == 2 then
-        spr(selected(menu_items.sprite),mcelx*8,mcely*8)
-    end
+    
 
     -- local g_list = grounds_list[selected(menu_items.ground)]
     -- if #g_list > 0 then
@@ -111,6 +108,23 @@ function _draw()
         for object in all(entities_tables[_ground]) do object.draw_function(object) end
     end
 
+    if menu == 3 then
+        local shapes = grounds_list[selected(menu_items.ground)]
+        if #shapes > 0 then
+            
+            for s = 1,#shapes do
+                local colour = s == menu_items.shape[1] and 8 or 7
+                print(s,shapes[s][4]*8+devcamx,shapes[s][5]*8+devcamy,colour)
+            end
+            color()
+        end
+    end
+
+    if menu == 1 then
+        spr(tile_packets[selected(menu_items.tile)][1],mcelx*8+devcamx,mcely*8+devcamy)
+    elseif menu == 2 then
+        spr(selected(menu_items.sprite),mcelx*8,mcely*8)
+    end
 
 end
 
@@ -165,6 +179,7 @@ function dev_controls()
                 -- menu_select = get_index(key,menu_items)
                 set_cursor_sprite()
             end
+            if (menu == 3) zoom_to_shape()
         end
         if (is_in(key,{tile=0,genre=0,sprite=0})) set_cursor_sprite()
     elseif btnp(5) then
@@ -180,6 +195,7 @@ function dev_controls()
                 -- menu_select = get_index(key,menu_items)
                 set_cursor_sprite()
             end
+            if (menu == 3) zoom_to_shape()
         end
         if (is_in(key,{tile=0,genre=0,sprite=0})) set_cursor_sprite()
     end
@@ -207,8 +223,6 @@ function dev_controls()
             for num,chunk in ipairs(shape) do
                 if num == 1 then
                     string_out = string_out..chunk
-                elseif type(chunk) == 'string' then
-                    string_out = string_out..','..tostr(chunk)
                 else
                     string_out = string_out..','..tostr(chunk)
                 end
@@ -218,8 +232,23 @@ function dev_controls()
         printh(string_out, '@clip')
     end
 
+    if btnp(3,1) and menu == 3 then           -- 'd' to delete currently selected shape
+        local shape_set = grounds_list[selected(menu_items.ground)]
+        deli(shape_set,menu_items.shape[1])
+        level_transition = true
+        if (menu_items.shape[1] > #shape_set) menu_items.shape[1] = #shape_set
+    end
+
 end
 
+function zoom_to_shape()
+
+    local shape = selected(menu_items.shape)
+
+    devcamx = (shape[4]*-8)+64
+    devcamy = (shape[5]*-8)+64
+
+end
     ---------------------
 
 
