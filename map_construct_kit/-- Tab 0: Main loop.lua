@@ -97,7 +97,13 @@ function _draw()
         spr(selected(menu_items.sprite),mcelx*8,mcely*8)
     end
 
-
+    local g_list = grounds_list[selected(menu_items.ground)]
+    if #g_list > 0 then
+        local shape = g_list[#g_list]
+        for i = 1,#shape do
+            print(shape[i],64,8*i)
+        end
+    end
 
     -----------------------------
 
@@ -202,10 +208,12 @@ function dev_controls()
         mask_hide = true
     end
 
-    mousex = stat(32)-devcamx
-    mousey = stat(33)-devcamy
-    mcelx = flr(mousex/8)
-    mcely = flr(mousey/8)
+    -- mousex = stat(32)-devcamx
+    -- mousey = stat(33)-devcamy
+    mcelx = flr((stat(32)-devcamx)/8)
+    mcely = flr((stat(33)-devcamy)/8)
+    menu_items.mousex = mcelx
+    menu_items.mousey = mcely
 
     if btnp(4) then     -- If btn1 or btn2 pushed, cycle through options for presently selected item
         local key = menu_keys[menu_select]  -- Keys stored in separate table, created in order;
@@ -250,10 +258,9 @@ function dev_controls()
     end
 
     if stat(34) != 0 and mouse_held != true then
-
-        local menu_buffer = create_instance({},menu_items)
-
-
+        -- local menu_buffer = create_instance({},menu_items)
+        add_to_shape_list()
+        level_transition = true
     end
 
 end

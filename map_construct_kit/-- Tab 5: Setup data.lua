@@ -255,19 +255,29 @@ end
 
 function add_to_shape_list()
 
-    local data_out = {type=menu_items.type}         -- shape, map_obj
-    local order_list = {'dir','tile','mousex','mousey','reps'}
-    local selected_ground = selected(menu_items.ground)
+    -- local data_out = {type=menu_items.type}         -- shape, map_obj
+    -- local order_list = {'dir','tile','mousex','mousey','reps'}
+    -- local selected_ground = selected(menu_items.ground)
+    local menu_buffer = create_instance({},menu_items)
+    menu_buffer.ground = nil
+    local shape_out = {}
 
-    for field in all(order_list) do
-            if is_in(field,menu_items) then
-                    local ff = menu_items[field][2]
-                    local fs = menu_items[field][1]
-                    data_out[field] = ff[fs]
+    for key in all(order_list) do
+        if is_in(key,menu_buffer) then
+            if is_table(menu_buffer[key]) then
+                add(shape_out,selected(menu_buffer[key]))
+            else
+                add(shape_out,menu_buffer[key])
             end
+        end
+    end
+    for k,v in pairs(menu_buffer) do
+        if is_in(k,order_list) == false then
+            add(shape_out,selected(v))
+        end
     end
 
-    add(grounds_list[selected_ground],data_out)
+    add(grounds_list[selected(menu_items.ground)],shape_out)
 
 end
 
