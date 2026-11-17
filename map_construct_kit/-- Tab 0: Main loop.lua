@@ -92,87 +92,24 @@ function _draw()
     end
 
     if menu == 1 then
-        spr(tile_packets[selected(menu_items.tile)][1],mcelx*8,mcely*8)
+        spr(tile_packets[selected(menu_items.tile)][1],mcelx*8+devcamx,mcely*8+devcamy)
     elseif menu == 2 then
         spr(selected(menu_items.sprite),mcelx*8,mcely*8)
     end
 
-    local g_list = grounds_list[selected(menu_items.ground)]
-    if #g_list > 0 then
-        local shape = g_list[#g_list]
-        for i = 1,#shape do
-            print(shape[i],64,8*i)
-        end
-    end
-
-    -----------------------------
-
-    -- if menu == 1 then
-    --     local menu_items = tile_menu
-    -- elseif menu == 2 then
-    --     local menu_items = map_obj_menu
-    -- end
-
-    -- if menu == 1 then
-    --     local selected_ground = menu_items[1][1]
-    --     local selected_shape = menu_items[2][1]
-    --     local selected_packet = menu_items[3][1]
-    --     local selected_dir = menu_items[4][1]
-    --     local selected_reps = menu_items[5][1]
-    --     local selected_map_obj = map_obj_menu[1][1]
-    -- elseif menu == 2 then
-    --     local selected_ground = menu_items[1][1]
-    --     local selected_map_obj = menu_items[2][1]
-    --     local selected_dir = menu_items[3][1]
-    --     menu_items[4][2] = map_obj_genres[selected_map_obj]
-    --     local selected_param = menu_items[4][1]
-    -- end
-
-    -- for _ground in all(grounds_strings) do
-    --     for mask in all(mask_table[_ground]) do draw_mask(mask) end 
-    --     for object in all(entities_tables[_ground]) do object.draw_function(object) end
-    -- end
-
-    -- rect(devcamx-1,devcamy-1,devcamx+(128*8)+1,devcamy+(128*8)+1)
-
-    -- print('<', 34,8+(8*menu_select))
-    -- print('mx: '..mcelx,0,0)
-    -- print('my: '..mcely,0,8)
-    -- print('grn: '..grounds_strings[selected_ground],0,16)
-
-    -- if menu == 1 then
-
-    --     spr(tile_packets[packet_keys[selected_packet]][1],(mcelx*8)+devcamx,(mcely*8)+devcamy)
-    --     --print('<', 34,8+(8*menu_select))
-    --     --print('mx: '..mcelx,0,0)
-    --     --print('my: '..mcely,0,8)
-    --     --print('grn: '..grounds_strings[selected_ground],0,16)
-    --     print('sha: '..shape_keys[selected_shape],0,24)
-    --     print('pac: '..packet_keys[selected_packet],0,32)
-    --     print('dir: '..dirs[selected_dir],0,40)
-    --     print('rep: '..selected_reps,0,48)
-    --     if (mask_hide) print('mask_hide = on',0,54)
-
-    -- elseif menu == 2 then
-    --     spr(236,(mcelx*8)+devcamx,(mcely*8)+devcamy)
-    --     local s_dir = map_obj_menu[2][1]
-    --     local s_reps = map_obj_menu[3][1]
-    --     print('gen: '..map_obj_genres[selected_map_obj],0,24)
-    --     print('dir: '..dirs[s_dir],0,32)
-
-
-    -- elseif menu == 3 then
-
-    --     local shapes = grounds_list[grounds_strings[selected_ground]]
-    --     for sh = 1,#shapes do
-
-    --         print(sh,devcamx+(shapes[sh][4]*8),devcamy+(shapes[sh][5]*8),7)
-    --         if (menu_select == sh) print(sh,devcamx+(shapes[sh][4]*8),devcamy+(shapes[sh][5]*8),8)
-    --         print('',0,0,7)
+    -- local g_list = grounds_list[selected(menu_items.ground)]
+    -- if #g_list > 0 then
+    --     local shape = g_list[#g_list]
+    --     for i = 1,#shape do
+    --         print(shape[i],64,8*i)
     --     end
-
     -- end
 
+
+    for _ground in all(grounds_strings) do
+        for mask in all(mask_table[_ground]) do draw_mask(mask) end 
+        for object in all(entities_tables[_ground]) do object.draw_function(object) end
+    end
 
 
 end
@@ -261,6 +198,24 @@ function dev_controls()
         -- local menu_buffer = create_instance({},menu_items)
         add_to_shape_list()
         level_transition = true
+    end
+
+    if btnp(0,1) then           -- Press s to save to clipboard
+        local shape_set = grounds_list[selected(menu_items.ground)]
+        local string_out = ''
+        for shape in all(shape_set) do
+            for num,chunk in ipairs(shape) do
+                if num == 1 then
+                    string_out = string_out..chunk
+                elseif type(chunk) == 'string' then
+                    string_out = string_out..','..tostr(chunk)
+                else
+                    string_out = string_out..','..tostr(chunk)
+                end
+                if (num == #shape) string_out = string_out..'|'
+            end 
+        end
+        printh(string_out, '@clip')
     end
 
 end
@@ -370,23 +325,6 @@ end
 
 --     --if (btnp(4,1)) level_transition = true
     
---     if btnp(0,1) then           -- Press s to save to clipboard
---         local shape_set = grounds_list[grounds_strings[menu_items[1][1]]]
---         local string_out = ''
---         for shape in all(shape_set) do
---             for num,chunk in ipairs(shape) do
---                 if num == 1 then
---                     string_out = string_out..chunk
---                 elseif type(chunk) == 'string' then
---                     string_out = string_out..','..tostr(chunk)
---                 else
---                     string_out = string_out..','..tostr(chunk)
---                 end
---                 if (num == #shape) string_out = string_out..'|'
---             end 
---         end
---         printh(string_out, '@clip')
---     end
 
 
 -- end
