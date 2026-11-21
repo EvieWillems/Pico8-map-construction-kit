@@ -128,7 +128,7 @@ function setup_data()
     reps_list = {}
     for r = 1,50 do add(reps_list,r) end
 
-    trigger_pass_funcs = {moving_map_object_loop,moving_map_object_stop}
+    trigger_pass_funcs = {'moving_map_object_loop','moving_map_object_stop'}
 
     map_obj_genres = {'map_mover','waypoint','trig_volume','trig_switch','pickup','decoration'}
     
@@ -156,12 +156,6 @@ function setup_data()
                             decoration=draw_map_object}
 
 
-    -- menu = 1
-    -- menu_select = 1
-    -- menu_items = {{0,grounds_strings},{1,shape_keys},{1,packet_keys},{1,dirs},{1,reps_list}}
-    -- map_obj_menu = {{1,grounds_strings},{1,map_obj_genres},{1,dirs},{1,map_obj_params['map_mover']}}   
-
-
     proto_menu = {mousex=0,mousey=0,ground={1,grounds_strings}}
 
     proto_tile_menu = {shape={1,shape_keys},
@@ -174,7 +168,7 @@ function setup_data()
                             sprite={1,map_obj_sprites}}
 
     proto_view_delete_menu = {ground={1,grounds_strings},
-                                shape={1,{0}}}     -- Not sure how this one will work
+                                shape={1,{0}}}      -- This is a dummy list for when there are no shapes added yet; create_sub_menu_object checks and creates the list of shapes
 
     sub_menu_keys = {'tiles','map_objs','view_delete'}
 
@@ -182,7 +176,7 @@ function setup_data()
                     map_objs={main=proto_map_obj_menu,key='genre'},
                     view_delete={main=proto_view_delete_menu,key='shape'}}
 
-    trigger_pass_funcs = {}
+
     pickup_types = {'heart'}
     decoration_types = {'waterfall'}
 
@@ -216,9 +210,8 @@ end
 function create_sub_menu_object(sub_menu)       -- Parameter is an item in sub_menus
 
     
-    local subtype_key = sub_menu.main[sub_menu.key]
-    local subtype = selected(subtype_key)
-    local s_m_obj = create_instance({},sub_menu.main)
+    local subtype = selected(sub_menu.main[sub_menu.key])       -- .main gives the category, e.g.: tiles, map_objs; .key gives the specific entry,
+    local s_m_obj = create_instance({},sub_menu.main)           --  e.g.: map_mover. Important for map_objs that require different fields.
 
     if is_in(subtype, menu_specifics) then  -- Find the type of insert, loop through to see what specific menu options it needs
         s_m_obj = create_instance(s_m_obj, menu_specifics[subtype])
@@ -264,9 +257,6 @@ end
 
 function add_to_shape_list()
 
-    -- local data_out = {type=menu_items.type}         -- shape, map_obj
-    -- local order_list = {'dir','tile','mousex','mousey','reps'}
-    -- local selected_ground = selected(menu_items.ground)
     local menu_buffer = create_instance({},menu_items)
     menu_buffer.ground = nil
     local shape_out = {}

@@ -63,13 +63,6 @@ function _draw()
 
     menu_keys = {}
 
-
-
-
-
-    dsfjfsvji
-
-
     if menu_hide == false then
         local draw_row = 0
         local end_list = {}
@@ -92,7 +85,11 @@ function _draw()
             if is_in(k,menu_keys) == false then
                 add(menu_keys,k)
                 draw_row += 1
-                print(k..': '..selected(v),4,8*draw_row)
+                if is_table(v) then
+                    print(k..': '..selected(v),4,8*draw_row)
+                else
+                    print(k..': '..v,4,8*draw_row)   -- If not indexable, print key: value
+                end
             end
         end
         print('>',0,8*menu_select)
@@ -255,111 +252,3 @@ function zoom_to_shape()
     devcamy = (shape[5]*-8)+64
 
 end
-    ---------------------
-
-
-
-
---     if menu == 1 then
---         local menu_items = tile_menu
---     elseif menu == 2 then
---         local menu_items = map_obj_menu
---     end
---     print(menu_items)
-
-
---     if menu == 1 then
---         local selected_ground = menu_items[1][1]
---         local selected_shape = menu_items[2][1]
---         local selected_packet = menu_items[3][1]
---         local selected_dir = menu_items[4][1]
---         local selected_reps = menu_items[5][1]
---         local shape_set = grounds_list[grounds_strings[selected_ground]]
---     elseif menu == 2 then
---         local selected_ground = menu_items[1][1]
---         local selected_map_obj = menu_items[2][1]
---         local selected_dir = menu_items[3][1]
---         menu_items[4][2] = map_obj_genres[selected_map_obj]
---         local selected_param = menu_items[4][1]
---     end
-
-    
-
---     if btnp(4,1) then       -- tab to change menus
---         menu += 1
---         if (menu > 3) menu = 1
---         menu_select = 1
---     end
-
---     if menu != 3 then
---         if btnp(4) then
---             menu_items[menu_select][1] += 1
---             if (menu_items[menu_select][1] > #menu_items[menu_select][2]) menu_items[menu_select][1] = 1
---         elseif btnp(5) then
---             menu_items[menu_select][1] -= 1
---             if (menu_items[menu_select][1] < 1) menu_items[menu_select][1] = #menu_items[menu_select][2]
---         end
-
---     else
---         local selected_ground = menu_items[1][1]
---         local shapes = grounds_list[grounds_strings[selected_ground]]
---         if btnp(4) then             -- While in shape select menu, 'c' to zoom to selected shape
---             devcamx = (shapes[menu_select][4]*-8)+64
---             devcamy = (shapes[menu_select][5]*-8)+64
---         end
---         if btnp(3,1) then           -- 'd' to delete currently selected shape
---             deli(shapes,menu_select)
---             level_transition = true
---             if (menu_select > #shapes) menu_select = #shapes
---         end
---     end
-
-
---     if stat(36) == -1 then
---         menu_select += 1
---         if menu == 1 then
---             if (menu_select > #menu_items) menu_select = 1
---         elseif menu == 3 then
---             if (menu_select > #grounds_list[grounds_strings[selected_ground]]) menu_select = 1
---         end
---     end
-
---     if stat(36) == 1 then
---         menu_select -= 1
---         if menu == 1 then
---             if (menu_select < 1) menu_select = #menu_items
---         elseif menu == 3 then
---             if (menu_select < 1) menu_select = #grounds_list[grounds_strings[selected_ground]]
---         end
---     end
-
---     if menu == 1 then
---         if stat(34) != 0 and mouse_held != true then
-            
---             add(shape_set, {shape_keys[selected_shape],dirs[selected_dir],packet_keys[selected_packet], mcelx, mcely, selected_reps})
---             grounds_list[grounds_strings[selected_ground]] = shape_set
-            
---             local offset = 0
---             if (selected_ground == 1) offset = 128
---             mset(mcelx+offset,mcely,tile_packets[packet_keys[selected_packet]][1])
---             mouse_held = true
---             level_transition = true
---         end
---     elseif menu == 2 then
---         if stat(34) != 0 and mouse_held != true then
---             local table = entities_tables[grounds_strings[selected_ground]]
---             add(table, {selected_map_obj,selected_dir,celx=mcelx,cely=mcely,celoffx=0,celoffy=0})
---             for k,v in pairs(map_obj_params[selected_map_obj]) do       -- add specific parameters to table after adding map_obj
---                 table[#table][k] = v
---             end
---         end
---     end
-
-
---     if (stat(34) == 0) mouse_held = false
-
---     --if (btnp(4,1)) level_transition = true
-    
-
-
--- end
