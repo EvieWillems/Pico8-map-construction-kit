@@ -82,10 +82,11 @@ end
 
 function line(shape, map_array)
 
-    local r = shape[6]
+    local dir = shape[2]
+    local tile_packet = shape[3]
     local xpos = shape[4]
     local ypos = shape[5]
-    local dir = shape[2]
+    local r = shape[6]
     local xdir = 0
     local ydir = 0
     local r_offx = 1
@@ -110,10 +111,10 @@ function line(shape, map_array)
             xpos = shape[4]+(repsx-1)
             ypos = shape[5]+(repsy-1)
             repeat
-                map_array[xpos][ypos] = shape[3]
+                map_array[xpos][ypos] = tile_packet
                 xpos += xdir
                 ypos += ydir
-            until xpos == #map_array or ypos == #map_array[1] or xpos == 0 or ypos == 0 or map_array[xpos][ypos] == shape[3]
+            until xpos == #map_array or ypos == #map_array[1] or xpos == 0 or ypos == 0 or map_array[xpos][ypos] == tile_packet
         end
     end
 

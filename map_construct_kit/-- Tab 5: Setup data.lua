@@ -11,11 +11,18 @@ function setup_data()
 
     stone1 = split'76,77,78,92,93,94,95,77,79'
     stone2 = {}
-    for s2 = 1,9 do add(stone2,68) end
-    stone3 = split'64,65,66,67,80,81,82,83,79'
     tblank = {}
-    for b = 1,9 do add(tblank,0) end
+    stone3 = split'64,65,66,67,80,81,82,83,79'
+
+    for t = 1,9 do
+        add(stone2,68)
+        add(tblank,0)
+    end
+    
     tile_packets = {s1=stone1, s2=stone2, s3=stone3, bl=tblank}
+    for k,v in pairs(tile_packets) do   -- Makes tile_packets bi-directional
+        tile_packets[v] = k
+    end
 
 
 
@@ -45,7 +52,7 @@ function setup_data()
 
     mask_keys_table = multi_split('tube_h,4,0,4,8*tube_h,0,0,4,8*tube_v,0,4,8,4*tube_v,0,4,4,4|tube_h,4,0,4,4|fill,4,4,4,4*tube_v,4,4,4,4|tube_h,0,0,4,4|fill,0,4,4,4#tube_v,0,0,8,4|block,0,4,8,4*fill,4,0,4,4|tube_h,4,4,4,4|tube_v,0,0,4,4|block,0,4,4,4*fill,0,0,4,4|tube_h,0,4,4,4|tube_v,4,0,4,4|block,4,4,4,4', 4)
                         
-    
+
 --[[
     mask_keys_table = {
                        {{{'tube_h',4,0,4,8}},                                       -- end l      -----
@@ -82,13 +89,11 @@ function setup_data()
 	map_object = {
 		ent_type='map_object', genre='',
 		celx=0, cely=0, width=1, height=1,
-		flip_h=false, flip_v=false,
-		base_sprite=0, frame=0, last_frame=0,
+		flip_h=false, flip_v=false, frame=0,
 		object_id=0, state_table={static}}
 
-    foreground_entities = {}
     midground_entities = {}
-    background_entities = {}
+    background_entities = {}    -- 
     entities_tables = {back=background_entities,mid=midground_entities,fore=foreground_entities}
 
     mask_table = {back={},mid={},fore={}}
@@ -110,6 +115,7 @@ function setup_data()
     mcelx = 0
     mcely = 0
     mouse_held = false
+    
 
     --background_shape_set = multi_split("d,l,s1,9,5,1|d,l,s1,9,6,1|l,l,s1,11,4,1|l,l,s1,12,7,1|l,d,s1,6,10,1|l,d,s1,21,10,1|l,l,s1,20,12,5|l,l,s1,20,26,5|l,d,s1,7,17,3|l,d,s1,18,17,3|d,d,s1,11,22,3|d,l,s1,12,20,3",2)
     background_shape_set = {}
@@ -122,13 +128,170 @@ function setup_data()
     reps_list = {}
     for r = 1,50 do add(reps_list,r) end
 
+    trigger_pass_funcs = {moving_map_object_loop,moving_map_object_stop}
+
+    map_obj_genres = {'map_mover','waypoint','trig_volume','trig_switch','pickup','decoration'}
+    
+    map_obj_params = {map_mover={width=1,height=1},
+                        trig_volume={trigger_pass_func=1},    -- params for specific ent_type looped through when adding to list
+                        trig_switch={trigger_pass_func=1},
+                        pickup={'health'},
+                        decoration={'waterfall'},
+                        waypoint={}}
+
+    map_obj_sprites = {map_mover={0},   
+                            trig_volume={0},
+                            trig_switch={0},
+                            pickup={0},
+                            decoration={0},
+                            waypoint={0}}
+
+
+    -- map_movers look back to waypoints until they find something that isn't a waypoint
+
+    map_obj_draw_funcs = {waypoint=draw_waypoint,
+                            map_mover=draw_map_mover,
+                            trig_volume=static,
+                            pickup=draw_map_object,
+                            decoration=draw_map_object}
+
+
+    -- menu = 1
+    -- menu_select = 1
+    -- menu_items = {{0,grounds_strings},{1,shape_keys},{1,packet_keys},{1,dirs},{1,reps_list}}
+    -- map_obj_menu = {{1,grounds_strings},{1,map_obj_genres},{1,dirs},{1,map_obj_params['map_mover']}}   
+
+
+    proto_menu = {mousex=0,mousey=0,ground={1,grounds_strings}}
+
+    proto_tile_menu = {shape={1,shape_keys},
+                            tile={1,packet_keys},
+                            dir={1,dirs},
+                            reps={1,reps_list}}
+
+    proto_map_obj_menu = {genre={1,map_obj_genres},
+                            dir={1,dirs},
+                            sprite={1,map_obj_sprites}}
+
+    proto_view_delete_menu = {ground={1,grounds_strings},
+                                shape={1,{0}}}     -- Not sure how this one will work
+
+    sub_menu_keys = {'tiles','map_objs','view_delete'}
+
+    sub_menus = {tiles={main=proto_tile_menu,key='tile'},
+                    map_objs={main=proto_map_obj_menu,key='genre'},
+                    view_delete={main=proto_view_delete_menu,key='shape'}}
+
+    trigger_pass_funcs = {}
+    pickup_types = {'heart'}
+    decoration_types = {'waterfall'}
+
+    menu_specifics = {map_mover={sprite={1,map_obj_sprites.map_mover},width={1,reps_list},height={1,reps_list}},    -- <--It's silly, but this references reps_list to preserve the schema
+                            trig_volume={sprite={1,map_obj_sprites.trig_volume},pass_func={1,trigger_pass_funcs}},    -- params for specific ent_type looped through when adding to menu object
+                            trig_switch={sprite={1,map_obj_sprites.trig_switch},pass_func={1,trigger_pass_funcs}},     -- format = table with index and ref table
+                            pickup={sprite={1,map_obj_sprites.pickup},type={1,pickup_types}},
+                            decoration={sprite={1,map_obj_sprites.decoration},type={1,decoration_types}},
+                            waypoint={sprite={1,map_obj_sprites.waypoint}}}
+
+
+
     menu = 1
     menu_select = 1
-    menu_items = {{0,grounds_strings},{1,shape_keys},{1,packet_keys},{1,dirs},{1,reps_list}}
-    map_obj_menu = {{0,grounds_strings},{1,map_obj_types},{1,map_obj_genres},{1,dirs},{1,reps_list}}
-    
-    
+    order_list = {'shape','dir','tile','genre','mousex','mousey','ground','reps'}
 
+    menu_items = create_menu_object()
+    set_cursor_sprite()
+    menu_keys = {}
+    menu_hide = false
+
+end
+
+function create_menu_object()   -- create_menu_object draws from proto_menu, goes to create_sub_menu_object to compose menu for specific insert type.
+
+    sub = create_sub_menu_object(sub_menus[sub_menu_keys[menu]])    -- Pass the sub-menu corresponding to menu_keys at index == menu (variable, num)
+    local menu_obj = create_instance(proto_menu, sub)
+    return menu_obj
+end
+
+function create_sub_menu_object(sub_menu)       -- Parameter is an item in sub_menus
+
+    
+    local subtype_key = sub_menu.main[sub_menu.key]
+    local subtype = selected(subtype_key)
+    local s_m_obj = create_instance({},sub_menu.main)
+
+    if is_in(subtype, menu_specifics) then  -- Find the type of insert, loop through to see what specific menu options it needs
+        s_m_obj = create_instance(s_m_obj, menu_specifics[subtype])
+    end
+
+    if menu == 3 then
+        local _ground = grounds_list[selected(s_m_obj.ground)]
+        if (#_ground > 0) s_m_obj.shape={1,_ground}
+    end
+
+    return s_m_obj
+end
+
+
+function create_instance(template,specifics)
+
+    local new_instance = {}
+
+    for k,v in pairs(template) do
+        new_instance[k] = v
+    end
+
+    for k,v in pairs(specifics) do
+        new_instance[k] = v
+    end
+
+    return new_instance
+
+end
+
+function is_in(key,table)
+    if table[key] != nil then
+        return true
+    else
+        for i = 1,#table do
+            if (table[i] == key) return true
+        end
+        return false
+    end
+end
+
+
+
+function add_to_shape_list()
+
+    -- local data_out = {type=menu_items.type}         -- shape, map_obj
+    -- local order_list = {'dir','tile','mousex','mousey','reps'}
+    -- local selected_ground = selected(menu_items.ground)
+    local menu_buffer = create_instance({},menu_items)
+    menu_buffer.ground = nil
+    local shape_out = {}
+
+    for key in all(order_list) do
+        if is_in(key,menu_buffer) then
+            if is_table(menu_buffer[key]) then
+                add(shape_out,selected(menu_buffer[key]))
+            else
+                add(shape_out,menu_buffer[key])
+            end
+        end
+    end
+    for k,v in pairs(menu_buffer) do
+        if is_in(k,order_list) == false then
+            add(shape_out,selected(v))
+        end
+    end
+
+    add(grounds_list[selected(menu_items.ground)],shape_out)
+
+end
+
+function selected(table)
+    return table[2][table[1]]
 end
 
 function multi_split(target,layers)
@@ -146,4 +309,28 @@ function multi_split(target,layers)
 
     return table_out
 
+end
+
+function is_table(target)
+    if (tostr(target) == '[table]') return true
+    return false
+end
+
+function set_cursor_sprite()
+    if is_in('tile',menu_items) then
+        local key = selected(menu_items.tile)
+        cursor_sprite = tile_packets[key][1]
+    elseif is_in('genre',menu_items) then
+        local key = selected(menu_items.genre)
+        menu_items['sprite'] = menu_specifics[key]['sprite']
+        cursor_sprite = selected(menu_items.sprite)
+    end
+end
+
+function get_index(table, key)
+    local i = 0
+    for k,v in pairs(table) do
+        i += 1
+        if (k == key) return i
+    end
 end
