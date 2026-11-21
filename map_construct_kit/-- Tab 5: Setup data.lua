@@ -92,8 +92,9 @@ function setup_data()
 		flip_h=false, flip_v=false, frame=0,
 		object_id=0, state_table={static}}
 
+    foreground_entities = {}
     midground_entities = {}
-    background_entities = {}    -- 
+    background_entities = {}
     entities_tables = {back=background_entities,mid=midground_entities,fore=foreground_entities}
 
     mask_table = {back={},mid={},fore={}}
@@ -129,8 +130,11 @@ function setup_data()
     for r = 1,50 do add(reps_list,r) end
 
     trigger_pass_funcs = {'moving_map_object_loop','moving_map_object_stop'}
+    trigger_pass_func_codes = {moving_map_object_loop='mml',moving_map_object_stop='mms'}
 
     map_obj_genres = {'map_mover','waypoint','trig_volume','trig_switch','pickup','decoration'}
+
+    map_obj_codes = {map_mover='mm',waypoint='wp',trig_volume='tv',trig_switch='ts',pickup='pk',decoration='dc'}
     
     map_obj_params = {map_mover={width=1,height=1},
                         trig_volume={trigger_pass_func=1},    -- params for specific ent_type looped through when adding to list
@@ -149,9 +153,10 @@ function setup_data()
 
     -- map_movers look back to waypoints until they find something that isn't a waypoint
 
-    map_obj_draw_funcs = {waypoint=draw_waypoint,
-                            map_mover=draw_map_mover,
-                            trig_volume=static,
+    map_obj_draw_funcs = {waypoint=draw_map_object,
+                            map_mover=draw_map_object,
+                            trig_volume=draw_map_object,
+                            trig_switch=draw_map_object,
                             pickup=draw_map_object,
                             decoration=draw_map_object}
 
@@ -191,13 +196,17 @@ function setup_data()
 
     menu = 1
     menu_select = 1
-    order_list = {'shape','dir','tile','genre','mousex','mousey','ground','reps'}
+    order_list = {'shape','genre','dir','tile','xpos','ypos','ground','reps'}
 
     menu_items = create_menu_object()
     set_cursor_sprite()
     menu_keys = {}
     menu_hide = false
 
+end
+
+function draw_map_object(object)        -- temp function to draw map_objs
+    spr(0,devcamx+(object.xpos*8),devcamy+(object.ypos*8))
 end
 
 function create_menu_object()   -- create_menu_object draws from proto_menu, goes to create_sub_menu_object to compose menu for specific insert type.
@@ -255,30 +264,30 @@ end
 
 
 
-function add_to_shape_list()
+-- function add_to_shape_list()
 
-    local menu_buffer = create_instance({},menu_items)
-    menu_buffer.ground = nil
-    local shape_out = {}
+--     local menu_buffer = create_instance({},menu_items)
+--     menu_buffer.ground = nil
+--     local shape_out = {}
 
-    for key in all(order_list) do
-        if is_in(key,menu_buffer) then
-            if is_table(menu_buffer[key]) then
-                add(shape_out,selected(menu_buffer[key]))
-            else
-                add(shape_out,menu_buffer[key])
-            end
-        end
-    end
-    for k,v in pairs(menu_buffer) do
-        if is_in(k,order_list) == false then
-            add(shape_out,selected(v))
-        end
-    end
+--     for key in all(order_list) do
+--         if is_in(key,menu_buffer) then
+--             if is_table(menu_buffer[key]) then
+--                 add(shape_out,selected(menu_buffer[key]))
+--             else
+--                 add(shape_out,menu_buffer[key])
+--             end
+--         end
+--     end
+--     for k,v in pairs(menu_buffer) do
+--         if is_in(k,order_list) == false then
+--             add(shape_out,selected(v))
+--         end
+--     end
 
-    add(grounds_list[selected(menu_items.ground)],shape_out)
+--     add(grounds_list[selected(menu_items.ground)],shape_out)
 
-end
+-- end
 
 function selected(table)
     return table[2][table[1]]

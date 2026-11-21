@@ -42,12 +42,18 @@ function _draw()
     map(128, 0, devcamx, devcamy)  -- draw background   
     print(map_anim_count)
     
-    for ent in all(background_entities) do
-        map_obj_draw_funcs[ent[1]](ent)
+    -- for ent in all(background_entities) do
+    --     map_obj_draw_funcs[ent[1]](ent)
+    -- end
+
+    -- map(0, 0, devcamx, devcamy)    -- draw midground
+   
+    for _ground in all(grounds_strings) do
+        if (_ground == 'mid' ) map(0, 0, devcamx, devcamy)    -- draw midground
+        for mask in all(mask_table[_ground]) do draw_mask(mask) end
+        for object in all(entities_tables[_ground]) do map_obj_draw_funcs[object.genre](object) end
     end
 
-    map(0, 0, devcamx, devcamy)    -- draw midground
-   
     for x = 1,16 do
         for y = 1,16 do
             print('+',devcamx+(x*32-1),devcamy+(y*32-2))
@@ -57,9 +63,13 @@ function _draw()
     map_anim_count+=1
     if (map_anim_count == 16) map_anim_count = 0
 
-    for ent in all(midground_entities) do
-        map_obj_draw_funcs[ent[1]](ent)
-    end
+    -- for ent in all(midground_entities) do
+    --     map_obj_draw_funcs[ent[1]](ent)
+    -- end
+
+    -- for ent in all(foreground_entities_entities) do
+    --     map_obj_draw_funcs[ent[1]](ent)
+    -- end
 
     menu_keys = {}
 
@@ -95,21 +105,12 @@ function _draw()
         print('>',0,8*menu_select)
     end
 
-    
 
-    -- local g_list = grounds_list[selected(menu_items.ground)]
-    -- if #g_list > 0 then
-    --     local shape = g_list[#g_list]
-    --     for i = 1,#shape do
-    --         print(shape[i],64,8*i)
-    --     end
+
+    -- for _ground in all(grounds_strings) do
+    --     for mask in all(mask_table[_ground]) do draw_mask(mask) end 
+    --     for object in all(entities_tables[_ground]) do object.draw_function(object) end
     -- end
-
-
-    for _ground in all(grounds_strings) do
-        for mask in all(mask_table[_ground]) do draw_mask(mask) end 
-        for object in all(entities_tables[_ground]) do object.draw_function(object) end
-    end
 
     if menu == 3 then
         local shapes = grounds_list[selected(menu_items.ground)]
@@ -219,21 +220,21 @@ function dev_controls()
         level_transition = true
     end
 
-    if btnp(0,1) then           -- Press s to save to clipboard
-        local shape_set = grounds_list[selected(menu_items.ground)]
-        local string_out = ''
-        for shape in all(shape_set) do
-            for num,chunk in ipairs(shape) do
-                if num == 1 then
-                    string_out = string_out..chunk
-                else
-                    string_out = string_out..','..tostr(chunk)
-                end
-                if (num == #shape) string_out = string_out..'|'
-            end 
-        end
-        printh(string_out, '@clip')
-    end
+    if (btnp(0,1)) copy_to_clipboard()           -- Press s to save to clipboard
+    --     local shape_set = grounds_list[selected(menu_items.ground)]
+    --     local string_out = ''
+    --     for shape in all(shape_set) do
+    --         for num,chunk in ipairs(shape) do
+    --             if num == 1 then
+    --                 string_out = string_out..chunk
+    --             else
+    --                 string_out = string_out..','..tostr(chunk)
+    --             end
+    --             if (num == #shape) string_out = string_out..'|'
+    --         end 
+    --     end
+    --     printh(string_out, '@clip')
+    -- end
 
     if btnp(3,1) and menu == 3 then           -- 'd' to delete currently selected shape
         local shape_set = grounds_list[selected(menu_items.ground)]
