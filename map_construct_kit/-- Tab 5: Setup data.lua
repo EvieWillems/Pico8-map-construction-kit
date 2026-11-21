@@ -11,10 +11,14 @@ function setup_data()
 
     stone1 = split'76,77,78,92,93,94,95,77,79'
     stone2 = {}
-    for s2 = 1,9 do add(stone2,68) end
-    stone3 = split'64,65,66,67,80,81,82,83,79'
     tblank = {}
-    for b = 1,9 do add(tblank,0) end
+    stone3 = split'64,65,66,67,80,81,82,83,79'
+
+    for t = 1,9 do
+        add(stone2,68)
+        add(tblank,0)
+    end
+    
     tile_packets = {s1=stone1, s2=stone2, s3=stone3, bl=tblank}
     for k,v in pairs(tile_packets) do   -- Makes tile_packets bi-directional
         tile_packets[v] = k
@@ -178,7 +182,7 @@ function setup_data()
                     map_objs={main=proto_map_obj_menu,key='genre'},
                     view_delete={main=proto_view_delete_menu,key='shape'}}
 
-    trigger_pass_funcs = {0}
+    trigger_pass_funcs = {}
     pickup_types = {'heart'}
     decoration_types = {'waterfall'}
 

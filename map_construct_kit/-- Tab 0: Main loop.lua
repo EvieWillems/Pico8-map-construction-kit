@@ -50,7 +50,7 @@ function _draw()
    
     for x = 1,16 do
         for y = 1,16 do
-            if (x%2 == 0 and y%2 == 0) print('+',devcamx+(x*16),devcamy+(y*16))
+            print('+',devcamx+(x*32-1),devcamy+(y*32-2))
         end
     end
 
@@ -62,6 +62,12 @@ function _draw()
     end
 
     menu_keys = {}
+
+
+
+
+
+    dsfjfsvji
 
 
     if menu_hide == false then
