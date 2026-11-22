@@ -72,22 +72,38 @@ function copy_to_clipboard()
         string_out = string_out..'|'
     end
 
-    string_out = string_out..'*'        -- separate shapes from map objs
+    string_out = sub(string_out,1,-2)..'*'        -- separate shapes from map objs
 
     local map_objs_set = entities_tables[selected(menu_items.ground)]
 
-    for map_obj in all(map_objs_set) do     -- loop through all map_objs for selected _ground
-        for key,chunk in pairs(map_obj) do
-            if key == 'genre' then                -- first item is object genre, encoded to save characters
-                string_out = string_out..map_obj_codes[chunk]
-            elseif key == 'pass_func' then     -- trigger pass funcs also encoded to save characters
-                string_out = string_out..','..trigger_pass_func_codes[chunk]
-            else
-                string_out = string_out..','..tostr(chunk)
+    for map_obj in all(map_objs_set) do
+        string_out = string_out..map_obj_codes[map_obj.genre]   -- first item is object genre, encoded to save characters
+        for key in all(order_list) do
+            if is_in(key,map_obj) and key != 'genre' then
+                if is_in(map_obj[key],map_obj_codes) then
+                    string_out = string_out..','..map_obj_codes[map_obj[key]]    -- string values are also encoded for space
+                else
+                    string_out = string_out..','..tostr(map_obj[key])
+                end
             end
         end
         string_out = string_out..'|'
     end
+
+    string_out = sub(string_out,1,-2)
+
+    -- for map_obj in all(map_objs_set) do     -- loop through all map_objs for selected _ground
+    --     for key,chunk in pairs(map_obj) do
+    --         if key == 'genre' then                -- first item is object genre, encoded to save characters
+    --             string_out = string_out..map_obj_codes[chunk]
+    --         elseif key == 'pass_func' then     -- trigger pass funcs also encoded to save characters
+    --             string_out = string_out..','..trigger_pass_func_codes[chunk]
+    --         else
+    --             string_out = string_out..','..tostr(chunk)
+    --         end
+    --     end
+    --     string_out = string_out..'|'
+    -- end
 
 
     printh(string_out, '@clip')     -- copy to clipboard

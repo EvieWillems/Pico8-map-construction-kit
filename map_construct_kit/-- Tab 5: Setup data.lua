@@ -130,18 +130,19 @@ function setup_data()
     for r = 1,50 do add(reps_list,r) end
 
     trigger_pass_funcs = {'moving_map_object_loop','moving_map_object_stop'}
-    trigger_pass_func_codes = {moving_map_object_loop='mml',moving_map_object_stop='mms'}
 
     map_obj_genres = {'map_mover','waypoint','trig_volume','trig_switch','pickup','decoration'}
 
-    map_obj_codes = {map_mover='mm',waypoint='wp',trig_volume='tv',trig_switch='ts',pickup='pk',decoration='dc'}
+    map_obj_codes = {map_mover='mm',waypoint='wp',trig_volume='tv',trig_switch='ts',pickup='pk',decoration='dc',
+                    moving_map_object_loop='mml',moving_map_object_stop='mms',
+                    waterfall='wfl',heart='hrt'}
     
-    map_obj_params = {map_mover={width=1,height=1},
-                        trig_volume={trigger_pass_func=1},    -- params for specific ent_type looped through when adding to list
-                        trig_switch={trigger_pass_func=1},
-                        pickup={'health'},
-                        decoration={'waterfall'},
-                        waypoint={}}
+    -- map_obj_params = {map_mover={width=1,height=1},
+    --                     trig_volume={trigger_pass_func=1},    -- params for specific ent_type looped through when adding to list
+    --                     trig_switch={trigger_pass_func=1},
+    --                     pickup={'health'},
+    --                     decoration={'waterfall'},
+    --                     waypoint={}}
 
     map_obj_sprites = {map_mover={0},   
                             trig_volume={0},
@@ -181,7 +182,6 @@ function setup_data()
                     map_objs={main=proto_map_obj_menu,key='genre'},
                     view_delete={main=proto_view_delete_menu,key='shape'}}
 
-
     pickup_types = {'heart'}
     decoration_types = {'waterfall'}
 
@@ -193,10 +193,9 @@ function setup_data()
                             waypoint={sprite={1,map_obj_sprites.waypoint}}}
 
 
-
     menu = 1
     menu_select = 1
-    order_list = {'shape','genre','dir','tile','xpos','ypos','ground','reps'}
+    order_list = {'shape','genre','dir','tile','xpos','ypos','width','height','type','sprite','pass_func','ground','reps'}
 
     menu_items = create_menu_object()
     set_cursor_sprite()
@@ -211,8 +210,8 @@ end
 
 function create_menu_object()   -- create_menu_object draws from proto_menu, goes to create_sub_menu_object to compose menu for specific insert type.
 
-    sub = create_sub_menu_object(sub_menus[sub_menu_keys[menu]])    -- Pass the sub-menu corresponding to menu_keys at index == menu (variable, num)
-    local menu_obj = create_instance(proto_menu, sub)
+    local sub_menu_obj = create_sub_menu_object(sub_menus[sub_menu_keys[menu]])    -- Pass the sub-menu corresponding to menu_keys at index == menu (variable, num)
+    local menu_obj = create_instance(proto_menu, sub_menu_obj)
     return menu_obj
 end
 
@@ -262,32 +261,6 @@ function is_in(key,table)
     end
 end
 
-
-
--- function add_to_shape_list()
-
---     local menu_buffer = create_instance({},menu_items)
---     menu_buffer.ground = nil
---     local shape_out = {}
-
---     for key in all(order_list) do
---         if is_in(key,menu_buffer) then
---             if is_table(menu_buffer[key]) then
---                 add(shape_out,selected(menu_buffer[key]))
---             else
---                 add(shape_out,menu_buffer[key])
---             end
---         end
---     end
---     for k,v in pairs(menu_buffer) do
---         if is_in(k,order_list) == false then
---             add(shape_out,selected(v))
---         end
---     end
-
---     add(grounds_list[selected(menu_items.ground)],shape_out)
-
--- end
 
 function selected(table)
     return table[2][table[1]]
