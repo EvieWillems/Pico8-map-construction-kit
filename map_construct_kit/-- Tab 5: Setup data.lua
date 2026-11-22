@@ -129,20 +129,14 @@ function setup_data()
     reps_list = {}
     for r = 1,50 do add(reps_list,r) end
 
-    trigger_pass_funcs = {'moving_map_object_loop','moving_map_object_stop'}
+    map_mover_funcs = {'static','moving_map_object_loop','moving_map_object_stop'}
 
     map_obj_genres = {'map_mover','waypoint','trig_volume','trig_switch','pickup','decoration'}
 
     map_obj_codes = {map_mover='mm',waypoint='wp',trig_volume='tv',trig_switch='ts',pickup='pk',decoration='dc',
-                    moving_map_object_loop='mml',moving_map_object_stop='mms',
+                    static='st',moving_map_object_loop='mml',moving_map_object_stop='mms',
                     waterfall='wfl',heart='hrt'}
     
-    -- map_obj_params = {map_mover={width=1,height=1},
-    --                     trig_volume={trigger_pass_func=1},    -- params for specific ent_type looped through when adding to list
-    --                     trig_switch={trigger_pass_func=1},
-    --                     pickup={'health'},
-    --                     decoration={'waterfall'},
-    --                     waypoint={}}
 
     map_obj_sprites = {map_mover={0},   
                             trig_volume={0},
@@ -185,9 +179,9 @@ function setup_data()
     pickup_types = {'heart'}
     decoration_types = {'waterfall'}
 
-    menu_specifics = {map_mover={sprite={1,map_obj_sprites.map_mover},width={1,reps_list},height={1,reps_list}},    -- <--It's silly, but this references reps_list to preserve the schema
-                            trig_volume={sprite={1,map_obj_sprites.trig_volume},pass_func={1,trigger_pass_funcs}},    -- params for specific ent_type looped through when adding to menu object
-                            trig_switch={sprite={1,map_obj_sprites.trig_switch},pass_func={1,trigger_pass_funcs}},     -- format = table with index and ref table
+    menu_specifics = {map_mover={sprite={1,map_obj_sprites.map_mover},width={1,reps_list},height={1,reps_list},move_func={1,map_mover_funcs}},    -- <--It's silly, but this references reps_list to preserve the schema
+                            trig_volume={sprite={1,map_obj_sprites.trig_volume},pass_func={1,map_mover_funcs}},    -- params for specific ent_type looped through when adding to menu object
+                            trig_switch={sprite={1,map_obj_sprites.trig_switch},pass_func={1,map_mover_funcs}},     -- format = table with index and ref table
                             pickup={sprite={1,map_obj_sprites.pickup},type={1,pickup_types}},
                             decoration={sprite={1,map_obj_sprites.decoration},type={1,decoration_types}},
                             waypoint={sprite={1,map_obj_sprites.waypoint}}}
@@ -195,7 +189,9 @@ function setup_data()
 
     menu = 1
     menu_select = 1
-    order_list = {'shape','genre','dir','tile','xpos','ypos','width','height','type','sprite','pass_func','ground','reps'}
+    order_list = {'shape','genre','dir','tile','xpos','ypos',
+                    'width','height','type','sprite',
+                    'pass_func','move_func','ground','reps'}  -- order list allows looping through menus and string output in correct order
 
     menu_items = create_menu_object()
     set_cursor_sprite()
