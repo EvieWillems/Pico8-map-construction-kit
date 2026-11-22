@@ -8,8 +8,8 @@ function add_to_shape_list()
     local menu_buffer = create_instance({},menu_items)
 
     menu_buffer.ground = nil
-    menu_buffer['xpos'] = menu_buffer.mousex      -- set xpos and ypos keys, then delete mousex and mousey keys
-    menu_buffer['ypos'] = menu_buffer.mousey
+    menu_buffer['celx'] = menu_buffer.mousex      -- set xpos and ypos keys, then delete mousex and mousey keys
+    menu_buffer['cely'] = menu_buffer.mousey
     menu_buffer.mousex = nil
     menu_buffer.mousey = nil
 
@@ -25,15 +25,7 @@ function add_to_shape_list()
                 end
             end
         end
-        for k,v in pairs(menu_buffer) do
-            if is_in(k,order_list) == false then
-                if is_table(v) then
-                    add(shape_out,selected(v))
-                else
-                    add(shape_out,v)
-                end
-            end
-        end
+
 
         add(grounds_list[selected(menu_items.ground)],shape_out)    -- add to _ground list
     
@@ -91,20 +83,6 @@ function copy_to_clipboard()
     end
 
     string_out = sub(string_out,1,-2)
-
-    -- for map_obj in all(map_objs_set) do     -- loop through all map_objs for selected _ground
-    --     for key,chunk in pairs(map_obj) do
-    --         if key == 'genre' then                -- first item is object genre, encoded to save characters
-    --             string_out = string_out..map_obj_codes[chunk]
-    --         elseif key == 'pass_func' then     -- trigger pass funcs also encoded to save characters
-    --             string_out = string_out..','..trigger_pass_func_codes[chunk]
-    --         else
-    --             string_out = string_out..','..tostr(chunk)
-    --         end
-    --     end
-    --     string_out = string_out..'|'
-    -- end
-
 
     printh(string_out, '@clip')     -- copy to clipboard
     

@@ -3,7 +3,7 @@
 function setup_data()
 
 
-    packet_keys = {'s1','s2','s3','bl'}
+    packet_keys = {'s1','s2','s3','bl','ld'}
 
     shape_keys = {'l','d'}
 
@@ -11,15 +11,17 @@ function setup_data()
 
     stone1 = split'76,77,78,92,93,94,95,77,79'
     stone2 = {}
-    tblank = {}
     stone3 = split'64,65,66,67,80,81,82,83,79'
+    tblank = {}
+    ladder = {}
 
     for t = 1,9 do
         add(stone2,68)
         add(tblank,0)
+        add(ladder,91)
     end
     
-    tile_packets = {s1=stone1, s2=stone2, s3=stone3, bl=tblank}
+    tile_packets = {s1=stone1, s2=stone2, s3=stone3, bl=tblank, ld=ladder}
     for k,v in pairs(tile_packets) do   -- Makes tile_packets bi-directional
         tile_packets[v] = k
     end
@@ -30,7 +32,9 @@ function setup_data()
     packet_mask_data={s1={block={96,32},tube_h={112,40},tube_v={120,40},fill={104,32}},
                         s2={block={32,32},tube_h={32,32},tube_v={32,32},fill={32,32}},
                         s3={block={0,32},tube_h={8,40},tube_v={16,40},fill={24,40}},
-                        bl={block={120,32},tube_h={120,32},tube_v={120,32},fill={120,32}}}   -- block, tube-h, tube-v, fill
+                        bl={block={120,32},tube_h={120,32},tube_v={120,32},fill={120,32}},
+                        ld={block={120,32},tube_h={120,32},tube_v={120,32},fill={120,32}}}  -- table gives the pixel locations on the spritesheet for the
+                                                                                            -- mask tiles for each packet, so sspr can grab them
 
     --[[
     tile packets: packet consists of 1:block, 2:top, 3:bottom, 4:side-l
@@ -86,11 +90,18 @@ function setup_data()
     level_transition = true
     current_level = 1
 
-	map_object = {
+	proto_map_object = {
 		ent_type='map_object', genre='',
 		celx=0, cely=0, width=1, height=1,
 		flip_h=false, flip_v=false, frame=0,
 		object_id=0, state_table={static}}
+
+    proto_map_object = {
+		ent_type='map_object', genre='',
+		celx=0, cely=0, celoffx=0, celoffy=0,
+        height=1, width=1,
+        flip=false, frame = 1,
+		object_id=0}
 
     foreground_entities = {}
     midground_entities = {}
@@ -138,7 +149,7 @@ function setup_data()
                     waterfall='wfl',heart='hrt'}
     
 
-    map_obj_sprites = {map_mover={0},   
+    map_obj_sprites = {map_mover={64,68,69,76},   
                             trig_volume={0},
                             trig_switch={0},
                             pickup={0},
@@ -180,7 +191,7 @@ function setup_data()
     decoration_types = {'waterfall'}
 
     menu_specifics = {map_mover={sprite={1,map_obj_sprites.map_mover},width={1,reps_list},height={1,reps_list},move_func={1,map_mover_funcs}},    -- <--It's silly, but this references reps_list to preserve the schema
-                            trig_volume={sprite={1,map_obj_sprites.trig_volume},pass_func={1,map_mover_funcs}},    -- params for specific ent_type looped through when adding to menu object
+                            trig_volume={sprite={1,map_obj_sprites.trig_volume},pass_func={1,map_mover_funcs},width={1,reps_list},height={1,reps_list}},    -- params for specific ent_type looped through when adding to menu object
                             trig_switch={sprite={1,map_obj_sprites.trig_switch},pass_func={1,map_mover_funcs}},     -- format = table with index and ref table
                             pickup={sprite={1,map_obj_sprites.pickup},type={1,pickup_types}},
                             decoration={sprite={1,map_obj_sprites.decoration},type={1,decoration_types}},
@@ -189,7 +200,7 @@ function setup_data()
 
     menu = 1
     menu_select = 1
-    order_list = {'shape','genre','dir','tile','xpos','ypos',
+    order_list = {'shape','genre','dir','tile','mousex','mousey','celx','cely',
                     'width','height','type','sprite',
                     'pass_func','move_func','ground','reps'}  -- order list allows looping through menus and string output in correct order
 
@@ -201,7 +212,7 @@ function setup_data()
 end
 
 function draw_map_object(object)        -- temp function to draw map_objs
-    spr(0,devcamx+(object.xpos*8),devcamy+(object.ypos*8))
+    spr(0,devcamx+(object.celx*8),devcamy+(object.cely*8))
 end
 
 function create_menu_object()   -- create_menu_object draws from proto_menu, goes to create_sub_menu_object to compose menu for specific insert type.

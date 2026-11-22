@@ -42,11 +42,6 @@ function _draw()
     map(128, 0, devcamx, devcamy)  -- draw background   
     print(map_anim_count)
     
-    -- for ent in all(background_entities) do
-    --     map_obj_draw_funcs[ent[1]](ent)
-    -- end
-
-    -- map(0, 0, devcamx, devcamy)    -- draw midground
    
     for _ground in all(grounds_strings) do
         if (_ground == 'mid' ) map(0, 0, devcamx, devcamy)    -- draw midground
@@ -63,13 +58,6 @@ function _draw()
     map_anim_count+=1
     if (map_anim_count == 16) map_anim_count = 0
 
-    -- for ent in all(midground_entities) do
-    --     map_obj_draw_funcs[ent[1]](ent)
-    -- end
-
-    -- for ent in all(foreground_entities_entities) do
-    --     map_obj_draw_funcs[ent[1]](ent)
-    -- end
 
     menu_keys = {}
 
@@ -106,12 +94,6 @@ function _draw()
     end
 
 
-
-    -- for _ground in all(grounds_strings) do
-    --     for mask in all(mask_table[_ground]) do draw_mask(mask) end 
-    --     for object in all(entities_tables[_ground]) do object.draw_function(object) end
-    -- end
-
     if menu == 3 then
         local shapes = grounds_list[selected(menu_items.ground)]
         if #shapes > 0 then
@@ -127,8 +109,14 @@ function _draw()
     if menu == 1 then
         spr(tile_packets[selected(menu_items.tile)][1],mcelx*8+devcamx,mcely*8+devcamy)
     elseif menu == 2 then
-        spr(selected(menu_items.sprite),mcelx*8,mcely*8)
+        spr(selected(menu_items.sprite),mcelx*8+devcamx,mcely*8+devcamy)
     end
+
+    local shapes = grounds_list[selected(menu_items.ground)]
+
+    -- if #shapes > 0 then                  -- dev function to display last added shape
+    --     shape_info(shapes[#shapes])
+    -- end
 
 end
 
@@ -157,30 +145,27 @@ function dev_controls()
         devcamy -= 4
     end
 
-    if mask_hide and btnp(5,1) then
+    if mask_hide and btnp(5,1) then     -- press 'a' to toggle tilemasks
         mask_hide = false
     elseif btnp(5,1) then
         mask_hide = true
     end
 
-    -- mousex = stat(32)-devcamx
-    -- mousey = stat(33)-devcamy
+
     mcelx = flr((stat(32)-devcamx)/8)
     mcely = flr((stat(33)-devcamy)/8)
     menu_items.mousex = mcelx
     menu_items.mousey = mcely
 
-    if btnp(4) then     -- If btn1 or btn2 pushed, cycle through options for presently selected item
-        local key = menu_keys[menu_select]  -- Keys stored in separate table, created in order;
+    if btnp(4) then                                     -- If btn1 or btn2 pushed, cycle through options for presently selected item
+        local key = menu_keys[menu_select]              -- Keys stored in separate table, created in order;
         if is_table(menu_items[key]) then
-            menu_items[key][1] += 1             -- Lua doesn't like mixing keys and indices
+            menu_items[key][1] += 1                     -- Lua doesn't like mixing keys and indices
             if (menu_items[key][1] > #menu_items[key][2]) menu_items[key][1] = 1
-            --if is_in(selected(menu_items[key]),menu_specifics) then
             if is_in(key, {genre=0,type=0}) then
                 local grab_field = menu_items[key]
                 menu_items = create_menu_object()
                 menu_items[key] = grab_field
-                -- menu_select = get_index(key,menu_items)
                 set_cursor_sprite()
             end
             if (menu == 3) zoom_to_shape()
@@ -191,12 +176,10 @@ function dev_controls()
         if is_table(menu_items[key]) then
             menu_items[key][1] -= 1
             if (menu_items[key][1] < 1) menu_items[key][1] = #menu_items[key][2]
-            -- if is_in(selected(menu_items[key]),menu_specifics) then
             if is_in(key, {genre=0,type=0}) then
                 local grab_field = menu_items[key]
                 menu_items = create_menu_object()
                 menu_items[key] = grab_field
-                -- menu_select = get_index(key,menu_items)
                 set_cursor_sprite()
             end
             if (menu == 3) zoom_to_shape()
@@ -215,26 +198,12 @@ function dev_controls()
     end
 
     if stat(34) != 0 and mouse_held != true then
-        -- local menu_buffer = create_instance({},menu_items)
         add_to_shape_list()
         level_transition = true
     end
 
     if (btnp(0,1)) copy_to_clipboard()           -- Press s to save to clipboard
-    --     local shape_set = grounds_list[selected(menu_items.ground)]
-    --     local string_out = ''
-    --     for shape in all(shape_set) do
-    --         for num,chunk in ipairs(shape) do
-    --             if num == 1 then
-    --                 string_out = string_out..chunk
-    --             else
-    --                 string_out = string_out..','..tostr(chunk)
-    --             end
-    --             if (num == #shape) string_out = string_out..'|'
-    --         end 
-    --     end
-    --     printh(string_out, '@clip')
-    -- end
+
 
     if btnp(3,1) and menu == 3 then           -- 'd' to delete currently selected shape
         local shape_set = grounds_list[selected(menu_items.ground)]
@@ -252,4 +221,14 @@ function zoom_to_shape()
     devcamx = (shape[4]*-8)+64
     devcamy = (shape[5]*-8)+64
 
+end
+
+function shape_info(shape)
+    local row = 0
+    for k,v in pairs(shape) do
+        row += 1
+        local val = v
+        if (is_table(v)) val = selected(v)
+        print(k..': '..val, 80,row*8)
+    end
 end
