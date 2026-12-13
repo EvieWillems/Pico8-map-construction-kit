@@ -5,19 +5,19 @@
 function setup_map_entities(_ground)
 
     local map_obj_list_data = grounds_list[_ground][2]    -- NOTE: Each shape set contains two lists: a tile list, and a map_ents list.
-    local map_obj_list = entities_tables[_ground]
-
-    map_obj_list = {}
+ 
+    entities_tables[_ground] = {}
 
     for map_obj_data in all(map_obj_list_data) do
 
-        local setup_func = map_ent_setup_funcs[map_obj_data[1]]
+        local setup_func = map_ent_setup_funcs[map_ent_codes[map_obj_data.genre]]
+        print(map_obj_data.genre,32,0)
         local map_obj = setup_func(map_obj_data)
 
-        add(map_obj_list,map_obj)       -- Need to sort out which table(s) to add to re collision
+        add(entities_tables[_ground],map_obj)       -- Need to sort out which table(s) to add to re collision
 
         if map_obj.ent_type == 'trig_volume' or map_obj.ent_type == 'trig_switch' then
-            local waypoint_data = set_trigger_waypoints(map_obj_list)       -- This needs doing here as function is called with list when trigger is last item added
+            local waypoint_data = set_trigger_waypoints(entities_tables[_ground])       -- This needs doing here as function is called with list when trigger is last item added
             map_obj['target'] = waypoint_data.target
             map_obj['waypoints'] = waypoint_data.waypoints
         end
@@ -29,25 +29,27 @@ end
 
 function setup_map_mover(object)
 
-    local obj_out = {
-        ent_type='map_mover',                     -- ent_type to be key to collide funcs table
-        dir=object[2], celx=object[3], cely=object[4],
+    local proto_map_mover = {
+        ent_type='map_mover',   -- ent_type to be key to collide funcs table
         celoffx=0,celoffy=0,
-        width=object[5], height=object[6],
-        tile_packet=object[7], frame=1,                  -- sprite to become tile packet
-        position=1,speed=1                              -- NOTE: Need to add field to map-mover for variable speed
+        frame=1,draw_func=draw_map_mover,                -- sprite to become tile packet
+        position=1,speed=1      -- NOTE: Need to add field to map-mover for variable speed
     }
+
+    local object_out = create_instance(proto_map_mover,object)
 
     local tile_array = {}
 
-    for x = 1,obj_out.width do
+    for x = 1,object_out.width do
         add(tile_array,{})
         for y = 1,object_out.height do
-            add(tile_array[x],obj_out.tile_packet)
+            add(tile_array[x],object_out.sprite)
         end
     end
 
-            
+    object_out['draw_table'] = tile_array
+
+    return object_out     
 
 end
 

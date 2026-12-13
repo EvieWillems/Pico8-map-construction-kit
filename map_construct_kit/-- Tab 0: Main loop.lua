@@ -47,7 +47,7 @@ function _draw()
     for _ground in all(grounds_strings) do
         if (_ground == 'mid' ) map(0, 0, devcamx, devcamy)    -- draw midground
         for mask in all(mask_table[_ground]) do draw_mask(mask) end
-        for object in all(entities_tables[_ground]) do map_obj_draw_funcs[object.genre](object) end
+        for object in all(entities_tables[_ground]) do object.draw_func(object) end
     end
 
     for x = 1,16 do
@@ -101,7 +101,11 @@ function _draw()
             
             for s = 1,#shapes do
                 local colour = s == menu_items.shape[1] and 8 or 7
-                print(s,shapes[s][4]*8+devcamx,shapes[s][5]*8+devcamy,colour)
+                if shape_obj_switch == 2 then
+                    print(s,shapes[s].celx*8+devcamx,shapes[s].cely*8+devcamy,colour)
+                else
+                    print(s,shapes[s][4]*8+devcamx,shapes[s][5]*8+devcamy,colour)
+                end
             end
             color()
         end
@@ -234,8 +238,16 @@ function zoom_to_shape()
 
     local shape = selected(menu_items.shape)
 
-    devcamx = (shape[4]*-8)+64
-    devcamy = (shape[5]*-8)+64
+    local key1 = 'celx'
+    local key2 = 'cely'
+
+    if shape_obj_switch == 1 then
+        key1 = 4
+        key2 = 5
+    end
+
+    devcamx = (shape[key1]*-8)+64
+    devcamy = (shape[key2]*-8)+64
 
 end
 

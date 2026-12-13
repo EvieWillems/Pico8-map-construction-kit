@@ -39,7 +39,7 @@ function add_to_shape_list()
             end
         end
 
-        add(entities_tables[selected(menu_items.ground)][2],shape_out)     -- add to map_obj list for _ground
+        add(grounds_list[selected(menu_items.ground)][2],shape_out)     -- add to map_obj list for _ground
     
     end
 
@@ -49,7 +49,7 @@ end
 
 function copy_to_clipboard()
 
-    local shape_set = grounds_list[selected(menu_items.ground)][shape_obj_switch]
+    local shape_set = grounds_list[selected(menu_items.ground)][1]
     
     local string_out = ''
 
@@ -69,11 +69,11 @@ function copy_to_clipboard()
     local map_objs_set = entities_tables[selected(menu_items.ground)]
 
     for map_obj in all(map_objs_set) do
-        string_out = string_out..map_obj_codes[map_obj.genre]   -- first item is object genre, encoded to save characters
+        string_out = string_out..map_ent_codes[map_obj.genre]   -- first item is object genre, encoded to save characters
         for key in all(order_list) do
             if is_in(key,map_obj) and key != 'genre' then
-                if is_in(map_obj[key],map_obj_codes) then
-                    string_out = string_out..','..map_obj_codes[map_obj[key]]    -- string values are also encoded for space
+                if is_in(map_obj[key],map_ent_codes) then
+                    string_out = string_out..','..map_ent_codes[map_obj[key]]    -- string values are also encoded for space
                 else
                     string_out = string_out..','..tostr(map_obj[key])
                 end

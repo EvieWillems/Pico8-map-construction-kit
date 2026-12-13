@@ -17,15 +17,15 @@ end
 
 function draw_map_mover(object)
 
-	local xpos = map_ref_x+(object.celx*8)+object.celoffx
-	local ypos = map_ref_y+(object.cely*8)+object.celoffy
+	local xpos = devcamx+(object.celx*8)+object.celoffx
+	local ypos = devcamy+(object.cely*8)+object.celoffy
 
 	for x = 1,#object.draw_table do
 		for y = 1,#object.draw_table[1] do
-			if (object.draw_table[x][y] != 0) spr(object.base_sprite+object.draw_table[x][y], xpos+(8*(x-1)), ypos+(8*(y-1)))
+			spr(object.draw_table[x][y], xpos+(8*(x-1)), ypos+(8*(y-1)))
 		end
 	end
-	for m = 1,#object.mantle_points do print(object.mantle_points[m],16,16+(8*m)) end
+	-- for m = 1,#object.mantle_points do print(object.mantle_points[m],16,16+(8*m)) end
 
 end
 
