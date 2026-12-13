@@ -21,10 +21,11 @@ function _update()
 		in_setup = false
 	end
 
-    if level_transition == true then
+    if level_transition then
 
         for _ground in all(grounds_strings) do
             map_setup(_ground)
+            setup_map_entities(_ground)
         end
 
         level_transition = false
@@ -95,7 +96,7 @@ function _draw()
 
 
     if menu == 3 then
-        local shapes = grounds_list[selected(menu_items.ground)]
+        local shapes = grounds_list[selected(menu_items.ground)][shape_obj_switch]
         if #shapes > 0 then
             
             for s = 1,#shapes do
@@ -112,12 +113,6 @@ function _draw()
         spr(selected(menu_items.sprite),mcelx*8+devcamx,mcely*8+devcamy)
     end
 
-    local shapes = grounds_list[selected(menu_items.ground)]
-
-    -- if #shapes > 0 then                  -- dev function to display last added shape
-    --     shape_info(shapes[#shapes])
-    -- end
-
 end
 
 
@@ -133,6 +128,7 @@ function dev_controls()
         menu_select = 1
         menu_items = create_menu_object()
         set_cursor_sprite()
+        if (menu != 3) shape_obj_switch = menu
     end
 
     if btn(0) then
@@ -161,8 +157,18 @@ function dev_controls()
         local key = menu_keys[menu_select]              -- Keys stored in separate table, created in order;
         if is_table(menu_items[key]) then
             menu_items[key][1] += 1                     -- Lua doesn't like mixing keys and indices
-            if (menu_items[key][1] > #menu_items[key][2]) menu_items[key][1] = 1
-            if is_in(key, {genre=0,type=0}) then
+            if menu_items[key][1] > #menu_items[key][2] then
+                if menu == 3 then
+                    if shape_obj_switch == 1 then
+                        shape_obj_switch = 2
+                    else
+                        shape_obj_switch = 1
+                    end
+                    menu_items = create_menu_object()
+                end
+                menu_items[key][1] = 1
+            end
+                if is_in(key, {genre=0,type=0}) then
                 local grab_field = menu_items[key]
                 menu_items = create_menu_object()
                 menu_items[key] = grab_field
@@ -175,7 +181,17 @@ function dev_controls()
         local key = menu_keys[menu_select]
         if is_table(menu_items[key]) then
             menu_items[key][1] -= 1
-            if (menu_items[key][1] < 1) menu_items[key][1] = #menu_items[key][2]
+            if menu_items[key][1] < 1 then
+                if menu == 3 then
+                    if shape_obj_switch == 1 then
+                        shape_obj_switch = 2
+                    else
+                        shape_obj_switch = 1
+                    end                    
+                    menu_items = create_menu_object()
+                end
+                menu_items[key][1] = #menu_items[key][2]
+            end
             if is_in(key, {genre=0,type=0}) then
                 local grab_field = menu_items[key]
                 menu_items = create_menu_object()
@@ -206,7 +222,7 @@ function dev_controls()
 
 
     if btnp(3,1) and menu == 3 then           -- 'd' to delete currently selected shape
-        local shape_set = grounds_list[selected(menu_items.ground)]
+        local shape_set = grounds_list[selected(menu_items.ground)][shape_obj_switch]
         deli(shape_set,menu_items.shape[1])
         level_transition = true
         if (menu_items.shape[1] > #shape_set) menu_items.shape[1] = #shape_set

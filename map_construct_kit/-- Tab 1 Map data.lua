@@ -14,26 +14,11 @@ function map_setup(_ground)
         ]]--
         
     local object_count = 0
-    local pseudo_tracker = 0
     mask_table[_ground] = {}
-    local map_array = populate_map(grounds_list[_ground])  
-    --map_set_test(map_array)
+    local map_array = populate_map(grounds_list[_ground][1])    -- NOTE: Each shape set contains two lists: a tile list, and a map_ents list.
     tile_pass(map_array, _ground)        -- tile_pass checks for specific contextual tile to set, or masks to apply, and sets map
     
 end
-
---function map_set_test(map_array)
-
---    for x = 1,#map_array do
---        for y = 1,#map_array[1] do
---            if map_array[x][y] != 0 then
---                mset(x,y,tile_packets[map_array[x][y]][1])
---            end
---        end
---    end
-
---end
-
 
 
 function populate_map(shape_set_list)

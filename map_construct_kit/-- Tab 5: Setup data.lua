@@ -85,7 +85,7 @@ function setup_data()
     u_sig = 0b0100
     d_sig = 0b1000
 
-    shape_funcs = {l=line, d=dot}
+    shape_funcs = {l=line, d=dot,mm=setup_map_mover,wp=setup_waypoint,tv=setup_trig_volume}
 
     level_transition = true
     current_level = 1
@@ -130,9 +130,9 @@ function setup_data()
     
 
     --background_shape_set = multi_split("d,l,s1,9,5,1|d,l,s1,9,6,1|l,l,s1,11,4,1|l,l,s1,12,7,1|l,d,s1,6,10,1|l,d,s1,21,10,1|l,l,s1,20,12,5|l,l,s1,20,26,5|l,d,s1,7,17,3|l,d,s1,18,17,3|d,d,s1,11,22,3|d,l,s1,12,20,3",2)
-    background_shape_set = {}
-    midground_shape_set = {}
-    foreground_shape_set = {}
+    background_shape_set = {{},{}}
+    midground_shape_set = {{},{}}
+    foreground_shape_set = {{},{}}
 
     grounds_list = {back=background_shape_set,mid=midground_shape_set,fore=foreground_shape_set}
     grounds_strings = {'back','mid','fore'}
@@ -144,9 +144,12 @@ function setup_data()
 
     map_obj_genres = {'map_mover','waypoint','trig_volume','trig_switch','pickup','decoration'}
 
-    map_obj_codes = {map_mover='mm',waypoint='wp',trig_volume='tv',trig_switch='ts',pickup='pk',decoration='dc',
+    map_ent_codes = {map_mover='mm',waypoint='wp',trig_volume='tv',trig_switch='ts',pickup='pk',decoration='dc',
                     static='st',moving_map_object_loop='mml',moving_map_object_stop='mms',
                     waterfall='wfl',heart='hrt'}
+
+    map_ent_setup_funcs = {mm=setup_map_mover,wp=setup_waypoint,tv=setup_trig_volume,ts=setup_trig_switch,
+                            pk=setup_pickup,dc=setup_decoration}        -- COMPLETE
     
 
     map_obj_sprites = {map_mover={64,68,69,76},   
@@ -200,6 +203,8 @@ function setup_data()
 
     menu = 1
     menu_select = 1
+    shape_obj_switch = 1        -- switch to determine which list we're working in: tile shapes (1) or map objects (2)
+
     order_list = {'shape','genre','dir','tile','mousex','mousey','celx','cely',
                     'width','height','type','sprite',
                     'pass_func','move_func','ground','reps'}  -- order list allows looping through menus and string output in correct order
@@ -233,7 +238,7 @@ function create_sub_menu_object(sub_menu)       -- Parameter is an item in sub_m
     end
 
     if menu == 3 then
-        local _ground = grounds_list[selected(s_m_obj.ground)]
+        local _ground = grounds_list[selected(s_m_obj.ground)][shape_obj_switch]
         if (#_ground > 0) s_m_obj.shape={1,_ground}
     end
 
@@ -312,4 +317,14 @@ function get_index(table, key)
         i += 1
         if (k == key) return i
     end
+end
+
+function concat(tables_in)
+    local table_out = {}
+    for t in all(tables_in) do
+        for i in all(t) do
+            add(table_out,i)
+        end
+    end
+    return table_out
 end

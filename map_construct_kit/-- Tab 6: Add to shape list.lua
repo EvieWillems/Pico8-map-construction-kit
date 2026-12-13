@@ -3,7 +3,7 @@
 
 function add_to_shape_list()
 
-    if (menu == 3) return       -- little guard to catch misclicks on view/delete menu
+    if (menu == 3 or (menu == 1 and selected(menu_items.ground) == 'fore')) return       -- little guard to catch misclicks on view/delete menu, adding tiles to foreground
 
     local menu_buffer = create_instance({},menu_items)
 
@@ -27,7 +27,7 @@ function add_to_shape_list()
         end
 
 
-        add(grounds_list[selected(menu_items.ground)],shape_out)    -- add to _ground list
+        add(grounds_list[selected(menu_items.ground)][1],shape_out)    -- add to _ground list
     
     else
 
@@ -39,7 +39,7 @@ function add_to_shape_list()
             end
         end
 
-        add(entities_tables[selected(menu_items.ground)],shape_out)     -- add to map_obj list for _ground
+        add(entities_tables[selected(menu_items.ground)][2],shape_out)     -- add to map_obj list for _ground
     
     end
 
@@ -49,7 +49,7 @@ end
 
 function copy_to_clipboard()
 
-    local shape_set = grounds_list[selected(menu_items.ground)]
+    local shape_set = grounds_list[selected(menu_items.ground)][shape_obj_switch]
     
     local string_out = ''
 

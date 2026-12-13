@@ -54,10 +54,10 @@ function tile_pass(map_array, _ground)
                     direct_table[2] = 1
                 end
 
-                if (map_array[x-direct_table[4]][y] == packet) test_sig = (test_sig | l_sig)
-                if (map_array[x+direct_table[3]][y] == packet) test_sig = (test_sig | r_sig)
-                if (map_array[x][y-direct_table[2]] == packet) test_sig = (test_sig | u_sig)
-                if (map_array[x][y+direct_table[1]] == packet) test_sig = (test_sig | d_sig)
+                if (direct_table[4] != 0 and map_array[x-1][y] == packet) test_sig = (test_sig | l_sig)
+                if (direct_table[3] != 0 and map_array[x+1][y] == packet) test_sig = (test_sig | r_sig)
+                if (direct_table[2] != 0 and map_array[x][y-1] == packet) test_sig = (test_sig | u_sig)
+                if (direct_table[1] != 0 and map_array[x][y+1] == packet) test_sig = (test_sig | d_sig)
 
                 local tile = test_tile_sigs(test_sig,packet,x,y,_ground)
 
