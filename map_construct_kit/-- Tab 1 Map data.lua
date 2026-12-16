@@ -13,7 +13,6 @@ function map_setup(_ground)
         This is then used to set the map for the correct _ground.
         ]]--
         
-    local object_count = 0
     mask_table[_ground] = {}
     local map_array = populate_map(grounds_list[_ground][1])    -- NOTE: Each shape set contains two lists: a tile list, and a map_ents list.
     tile_pass(map_array, _ground)        -- tile_pass checks for specific contextual tile to set, or masks to apply, and sets map

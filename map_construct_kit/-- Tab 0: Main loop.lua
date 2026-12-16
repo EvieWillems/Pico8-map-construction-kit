@@ -40,19 +40,19 @@ end
 function _draw()
 
     cls(12)
-    map(128, 0, devcamx, devcamy)  -- draw background   
+    map(128, 0, map_ref_x, map_ref_y)  -- draw background   
     print(map_anim_count)
     
    
     for _ground in all(grounds_strings) do
-        if (_ground == 'mid' ) map(0, 0, devcamx, devcamy)    -- draw midground
+        if (_ground == 'mid' ) map(0, 0, map_ref_x, map_ref_y)    -- draw midground
         for mask in all(mask_table[_ground]) do draw_mask(mask) end
         for object in all(entities_tables[_ground]) do object.draw_func(object) end
     end
 
     for x = 1,16 do
         for y = 1,16 do
-            print('+',devcamx+(x*32-1),devcamy+(y*32-2))
+            print('+',map_ref_x+(x*32-1),map_ref_y+(y*32-2))
         end
     end
 
@@ -102,9 +102,10 @@ function _draw()
             for s = 1,#shapes do
                 local colour = s == menu_items.shape[1] and 8 or 7
                 if shape_obj_switch == 2 then
-                    print(s,shapes[s].celx*8+devcamx,shapes[s].cely*8+devcamy,colour)
+                    local map_obj = shapes[s]
+                    print(s,map_obj[3]*8+map_ref_x,map_obj[4]*8+map_ref_y,colour)
                 else
-                    print(s,shapes[s][4]*8+devcamx,shapes[s][5]*8+devcamy,colour)
+                    print(s,shapes[s][4]*8+map_ref_x,shapes[s][5]*8+map_ref_y,colour)
                 end
             end
             color()
@@ -112,9 +113,9 @@ function _draw()
     end
 
     if menu == 1 then
-        spr(tile_packets[selected(menu_items.tile)][1],mcelx*8+devcamx,mcely*8+devcamy)
+        spr(tile_packets[selected(menu_items.tile)][1],mcelx*8+map_ref_x,mcely*8+map_ref_y)
     elseif menu == 2 then
-        spr(selected(menu_items.sprite),mcelx*8+devcamx,mcely*8+devcamy)
+        spr(selected(menu_items.sprite),mcelx*8+map_ref_x,mcely*8+map_ref_y)
     end
 
 end
@@ -136,13 +137,13 @@ function dev_controls()
     end
 
     if btn(0) then
-        devcamx += 4
+        map_ref_x += 4
     elseif btn(1) then
-        devcamx -= 4
+        map_ref_x -= 4
     elseif btn(2) then
-        devcamy += 4
+        map_ref_y += 4
     elseif btn(3) then
-        devcamy -= 4
+        map_ref_y -= 4
     end
 
     if mask_hide and btnp(5,1) then     -- press 'a' to toggle tilemasks
@@ -152,8 +153,8 @@ function dev_controls()
     end
 
 
-    mcelx = flr((stat(32)-devcamx)/8)
-    mcely = flr((stat(33)-devcamy)/8)
+    mcelx = flr((stat(32)-map_ref_x)/8)
+    mcely = flr((stat(33)-map_ref_y)/8)
     menu_items.mousex = mcelx
     menu_items.mousey = mcely
 
@@ -246,8 +247,8 @@ function zoom_to_shape()
         key2 = 5
     end
 
-    devcamx = (shape[key1]*-8)+64
-    devcamy = (shape[key2]*-8)+64
+    map_ref_x = (shape[key1]*-8)+64
+    map_ref_y = (shape[key2]*-8)+64
 
 end
 

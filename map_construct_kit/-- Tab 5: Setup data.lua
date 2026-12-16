@@ -119,8 +119,8 @@ function setup_data()
     pseudo_table = split('2,19,15,9,10,13,6,5,18,20,1,4,3,17,8,16,7,12,11,14')
     pseudo_tracker = 0
 
-    devcamx = 0
-    devcamy = 0
+    map_ref_x = 0
+    map_ref_y = 0
 
     mousex = 0
     mousey = 0
@@ -148,6 +148,10 @@ function setup_data()
                     static='st',moving_map_object_loop='mml',moving_map_object_stop='mms',
                     waterfall='wfl',heart='hrt'}
 
+    for k,v in pairs(map_ent_codes) do      -- make codes bi-directional
+        map_ent_codes[v] = k
+    end
+
     map_ent_setup_funcs = {mm=setup_map_mover,wp=setup_waypoint,tv=setup_trig_volume,ts=setup_trig_switch,
                             pk=setup_pickup,dc=setup_decoration}        -- COMPLETE
     
@@ -159,8 +163,6 @@ function setup_data()
                             decoration={0},
                             waypoint={0}}
 
-
-    -- map_movers look back to waypoints until they find something that isn't a waypoint
 
     map_obj_draw_funcs = {waypoint=draw_map_object,
                             map_mover=draw_map_object,
@@ -217,7 +219,7 @@ function setup_data()
 end
 
 function draw_map_object(object)        -- temp function to draw map_objs
-    spr(0,devcamx+(object.celx*8),devcamy+(object.cely*8))
+    spr(0,map_ref_x+(object.celx*8),map_ref_y+(object.cely*8))
 end
 
 function create_menu_object()   -- create_menu_object draws from proto_menu, goes to create_sub_menu_object to compose menu for specific insert type.

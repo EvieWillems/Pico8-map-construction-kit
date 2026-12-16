@@ -3,7 +3,7 @@
 function draw_mask(mask)
 
     if mask_hide == false then
-        sspr(mask[1],mask[2],mask[3],mask[4],devcamx+mask[5],devcamy+mask[6])
+        sspr(mask[1],mask[2],mask[3],mask[4],map_ref_x+mask[5],map_ref_y+mask[6])
     end
 
 end
@@ -17,8 +17,8 @@ end
 
 function draw_map_mover(object)
 
-	local xpos = devcamx+(object.celx*8)+object.celoffx
-	local ypos = devcamy+(object.cely*8)+object.celoffy
+	local xpos = map_ref_x+(object.celx*8)+object.celoffx
+	local ypos = map_ref_y+(object.cely*8)+object.celoffy
 
 	for x = 1,#object.draw_table do
 		for y = 1,#object.draw_table[1] do
@@ -29,21 +29,25 @@ function draw_map_mover(object)
 
 end
 
-function draw_waypoint(ents_list, list_position)
+function draw_waypoint(object)
 
-    local ent = ents_list[list_position]    -- Draw lines if waypoints adjacent in _ground entities list
-    spr(0,map_ref_x+(ent[2]), ent[3])
-    if list_position != 1 then
-        if ents_list[list_position-1][1] == 'waypoint' then
-            local wp = ents_list[list_position-1]
-            line(ent[2],ent[3],wp[2],wp[3],8)
+    spr(object.sprite, map_ref_x+(object.celx*8)+object.celoffx, map_ref_y+(object.cely*8)+object.celoffy)
+    print(object.ent_type,map_ref_x+(object.celx*8)+object.celoffx, map_ref_y+(object.cely*8)+object.celoffy)
+end
+
+function draw_trig_volume(object)
+
+    for w = 1,#object.waypoints do
+        local a = object.waypoints[w]
+        if w != #object.waypoints then
+            local b = object.waypoints[w+1]
+            line(map_ref_x+(a.celx*8)+a.celoffx,map_ref_y+(a.cely*8)+a.celoffy,map_ref_x+(b.celx*8)+b.celoffx,map_ref_y+(b.cely*8)+b.celoffy)
+        else
+            line(map_ref_x+(a.celx*8)+a.celoffx,map_ref_y+(a.cely*8)+a.celoffy,map_ref_x+(object.celx*8)+object.celoffx,map_ref_y+(object.cely*8)+object.celoffy)
         end
     end
-    if list_position != #ents_list then
-        if ents_list[list_position+1][1] == 'waypoint' then
-            local wp = ents_list[list_position+1]
-            line(ent[2],ent[3],wp[2],wp[3],8)
-        end
-    end
 
+    local target = object.target
+
+    line(map_ref_x+(target.celx*8)+target.celoffx,map_ref_y+(target.cely*8)+target.celoffy,map_ref_x+(object.celx*8)+object.celoffx,map_ref_y+(object.cely*8)+object.celoffy)
 end

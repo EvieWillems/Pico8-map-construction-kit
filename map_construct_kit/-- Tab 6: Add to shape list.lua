@@ -15,33 +15,27 @@ function add_to_shape_list()
 
     local shape_out = {}
 
-    if menu == 1 then
-        for key in all(order_list) do       -- tile shapes are indexed
+
+        for key in all(order_list) do
             if is_in(key,menu_buffer) then
                 if is_table(menu_buffer[key]) then
-                    add(shape_out,selected(menu_buffer[key]))
+                    if key == 'genre' or key == 'trig_func' then
+                        add(shape_out,map_ent_codes[selected(menu_buffer[key])])
+                    else
+                        add(shape_out,selected(menu_buffer[key]))
+                    end
                 else
                     add(shape_out,menu_buffer[key])     -- xpos and ypos do not use selected(), so need adding directly
                 end
             end
         end
 
-
+    if menu == 1 then
         add(grounds_list[selected(menu_items.ground)][1],shape_out)    -- add to _ground list
-    
     else
-
-        for k,v in pairs(menu_buffer) do
-            if is_table(menu_buffer[k]) then
-                shape_out[k] = selected(v)
-            else
-                shape_out[k] = v
-            end
-        end
-
         add(grounds_list[selected(menu_items.ground)][2],shape_out)     -- add to map_obj list for _ground
-    
     end
+
 
 
 end
@@ -49,40 +43,28 @@ end
 
 function copy_to_clipboard()
 
-    local shape_set = grounds_list[selected(menu_items.ground)][1]
-    
     local string_out = ''
 
-    for shape in all(shape_set) do      -- loop through all the shapes in the selected _ground list
-        for num,chunk in ipairs(shape) do
-            if num == 1 then
-                string_out = string_out..chunk
-            else
-                string_out = string_out..','..tostr(chunk)
-            end
-        end
-        string_out = string_out..'|'
-    end
-
-    string_out = sub(string_out,1,-2)..'*'        -- separate shapes from map objs
-
-    local map_objs_set = entities_tables[selected(menu_items.ground)]
-
-    for map_obj in all(map_objs_set) do
-        string_out = string_out..map_ent_codes[map_obj.genre]   -- first item is object genre, encoded to save characters
-        for key in all(order_list) do
-            if is_in(key,map_obj) and key != 'genre' then
-                if is_in(map_obj[key],map_ent_codes) then
-                    string_out = string_out..','..map_ent_codes[map_obj[key]]    -- string values are also encoded for space
+    for x = 1,2 do
+    
+        local shape_set = grounds_list[selected(menu_items.ground)][x]
+    
+        for shape in all(shape_set) do      -- loop through all the shapes in the selected _ground list
+            for num,chunk in ipairs(shape) do
+                if num == 1 then
+                    string_out = string_out..chunk
                 else
-                    string_out = string_out..','..tostr(map_obj[key])
+                    string_out = string_out..','..tostr(chunk)
                 end
             end
+            string_out = string_out..'|'
         end
-        string_out = string_out..'|'
+        
+        string_out = sub(string_out,1,-2)
+        
+        if (x == 1) string_out = sub(string_out,1,-2)..'*'        -- separate shapes from map objs
+    
     end
-
-    string_out = sub(string_out,1,-2)
 
     printh(string_out, '@clip')     -- copy to clipboard
     
